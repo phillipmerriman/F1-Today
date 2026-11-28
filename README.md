@@ -1,1 +1,90 @@
-# F1-Today
+# F1 Today
+
+Formula 1 standings and results as they stood on any date, from 1950 to today.
+
+Pick a race weekend (season + Grand Prix) or any date, then switch between:
+
+- **Going in** — drivers' and teams' standings after the previous round, last race's podium, and the weekend schedule.
+- **Weekend results** — race, sprint and qualifying results, and the standings after this round with places and points gained.
+
+Built with React, TypeScript, Material UI and TanStack Query on Vite. Data comes from the free
+[Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (the successor to Ergast), called straight from the browser,
+so there is no backend.
+
+## Run it
+
+Needs Node 22 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Vite prints a **Local** address and a **Network** address. To try it on your phone, connect it to the same Wi-Fi as
+your computer and open the Network address (e.g. `http://192.168.1.23:5173`).
+
+| Command           | What it does                                                 |
+| ----------------- | ------------------------------------------------------------ |
+| `npm run dev`     | Dev server with live reload (also reachable on your network) |
+| `npm test`        | Unit tests (Vitest)                                          |
+| `npm run lint`    | Lint (oxlint)                                                |
+| `npm run format`  | Format everything with Prettier                              |
+| `npm run build`   | Type-check and build the static site into `dist/`            |
+| `npm run preview` | Serve the built `dist/` locally                              |
+
+## Deploy
+
+The build is a static site with hash-based URLs (`/#/2024/6?view=post`), so it works on any static host with no
+rewrite rules.
+
+- **Netlify or Vercel (free, works with private repos):** import the GitHub repo. The build command (`npm run build`)
+  and output folder (`dist`) are detected automatically (Netlify also reads `netlify.toml`). Every branch and pull
+  request gets its own preview link.
+- **GitHub Pages:** needs a public repo or a paid GitHub plan. In the repo settings, set **Pages → Source** to
+  _GitHub Actions_, then add the Actions variable `DEPLOY_PAGES` = `true`. Every push to `main` then deploys.
+
+On a phone, open the site and use **Add to Home Screen** to get a full-screen app icon.
+
+## Project layout
+
+```
+src/
+  theme/            ← all styling lives here
+    tokens.ts         colours, fonts, radii, layout sizes (the one place to restyle)
+    theme.ts          turns the tokens into a Material UI theme + component overrides
+    teamColors.ts     team colour per constructorId
+    fonts.css         web fonts (Titillium Web; slot for the licensed F1 font)
+  api/
+    client.ts         fetch wrapper for the Jolpica API (with rate limiting)
+    queries.ts        TanStack Query hooks
+    types.ts          API response types
+  lib/
+    weekend.ts        date → weekend logic, session lists (unit-tested)
+    format.ts         dates, points, country flags
+  components/        reusable UI: tables, podium, picker, header…
+  pages/
+    HomePage.tsx
+    weekend/          weekend page, "Going in" and "Weekend results" views, tabs
+  routes.ts          URL helpers
+```
+
+## Changing the look
+
+- **Colours, fonts, corner radius, spacing:** edit `src/theme/tokens.ts`. Everything else reads from it.
+- **How a Material UI component looks everywhere** (buttons, tabs, tables…): edit its entry under `components` in
+  `src/theme/theme.ts`.
+- **Team colours:** `src/theme/teamColors.ts`.
+- **The F1 typeface:** F1's own font is licensed, so the app uses Titillium Web. If you have the font files, follow the
+  note in `src/theme/fonts.css`. The font stacks already list it first.
+- In components, use theme values (`sx={(t) => ({ color: t.f1.colors.delta.up })}`, `color: 'primary.main'`) rather
+  than hard-coded colours, so a token change reaches every screen.
+- The F1-style card with the red top-right corner is a Paper variant: `<Paper variant="corner">`.
+
+## Data notes
+
+- The API allows about 4 requests a second and 500 an hour. The client spaces requests out, each tab loads only its
+  own data, and responses are cached in memory for the session.
+- Results usually appear a few hours after a session ends.
+- Detailed qualifying times exist from 1994. The constructors' championship began in 1958.
+
+Unofficial fan project, not associated with Formula 1.
