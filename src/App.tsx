@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { AppHeader } from './components/AppHeader';
 import { EmptyState } from './components/QueryState';
+import { DriverPage } from './pages/driver/DriverPage';
 import { HomePage } from './pages/HomePage';
 import { WeekendPage } from './pages/weekend/WeekendPage';
 
@@ -29,6 +30,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/:season/:round" element={<WeekendPage />} />
+          <Route path="/:season/:round/driver/:driverId" element={<DriverPage />} />
           <Route path="*" element={<EmptyState message="Page not found." />} />
         </Routes>
       </Container>

@@ -10,3 +10,8 @@ export function weekendPath(season: number, round: number | 'last', view: Weeken
   if (date) params.set('date', date);
   return `/${season}/${round}?${params}`;
 }
+
+/** URL for a driver's season stats as of a weekend, e.g. `/2024/6/driver/hamilton?view=post`. */
+export function driverPath(season: number, round: number, driverId: string, view: WeekendView): string {
+  return `/${season}/${round}/driver/${encodeURIComponent(driverId)}?view=${view}`;
+}

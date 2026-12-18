@@ -94,7 +94,10 @@ export function DriverStandingsTab({ season, round, compare, title, subtitle }: 
   return (
     <QueryState query={current} isEmpty={(d) => !d.length} emptyMessage="No standings yet.">
       {(standings) => (
-        <SectionCard title={title} subtitle={subtitle}>
+        <SectionCard
+          title={title}
+          subtitle={[subtitle, 'Tap a driver for their season stats'].filter(Boolean).join(' · ')}
+        >
           <DriverStandingsTable standings={standings} previous={showCompare ? previous.data : undefined} />
         </SectionCard>
       )}

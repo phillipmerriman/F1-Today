@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { Constructor, Driver } from '../api/types';
 import { TeamStripe } from './TeamStripe';
+import { driverLinkSx, useDriverLink } from './driverLink';
 
 interface DriverCellProps {
   driver: Driver;
@@ -10,10 +11,14 @@ interface DriverCellProps {
   compact?: boolean;
 }
 
-/** Team stripe, then "Max VERSTAPPEN" over the team name, as on F1 timing screens. */
+/**
+ * Team stripe, then "Max VERSTAPPEN" over the team name, as on F1 timing
+ * screens. Inside a weekend page it links to the driver's stats.
+ */
 export function DriverCell({ driver, constructor, compact }: DriverCellProps) {
+  const link = useDriverLink(driver.driverId);
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+    <Box {...link} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, ...driverLinkSx }}>
       <TeamStripe constructorId={constructor?.constructorId} />
       <Box sx={{ minWidth: 0 }}>
         <Typography noWrap sx={{ lineHeight: 1.2, fontSize: '0.95rem' }}>
@@ -23,7 +28,7 @@ export function DriverCell({ driver, constructor, compact }: DriverCellProps) {
           >
             {driver.givenName}
           </Box>
-          <Box component="span" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
+          <Box component="span" className="family" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>
             {driver.familyName}
           </Box>
         </Typography>
