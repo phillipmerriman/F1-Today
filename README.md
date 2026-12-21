@@ -10,6 +10,10 @@ Pick a race weekend (season + Grand Prix) or any date, then switch between:
 Tap any driver to see their season up to that weekend: championship position, wins, podiums, poles, DNFs (with the
 reason for each), averages, places gained, sprints, a head-to-head with each teammate, and a race-by-race log.
 
+Driver photos are F1's official headshots from [OpenF1](https://openf1.org) (2023 on), with the photo from the
+driver's Wikipedia page as the fallback for earlier eras or when there's no headshot. Set `VITE_OPENF1_API_BASE` to use
+another OpenF1 server.
+
 Built with React, TypeScript, Material UI and TanStack Query on Vite. Data comes from the free
 [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (the successor to Ergast), called straight from the browser,
 so there is no backend.
@@ -59,6 +63,7 @@ src/
     fonts.css         web fonts (Titillium Web; slot for the licensed F1 font)
   api/
     client.ts         fetch wrapper for the Jolpica API (with rate limiting)
+    photos.ts         driver photos from OpenF1 and Wikipedia (+ useDriverPhoto.ts hook)
     queries.ts        TanStack Query hooks
     types.ts          API response types
   lib/

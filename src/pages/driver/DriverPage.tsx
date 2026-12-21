@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useDriverSeason, useDriverStandings, useRaceResults, useSchedule } from '../../api/queries';
 import type { Constructor, Driver, Race } from '../../api/types';
+import { DriverPhoto } from '../../components/DriverPhoto';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
 import { constructorsOf, driverSeasonStats } from '../../lib/driverStats';
 import type { WeekendView } from '../../lib/weekend';
@@ -90,7 +91,7 @@ export function DriverPage() {
         </Button>
       </Box>
 
-      <DriverHeader driver={anyResult.Driver} constructor={latestTeam} race={race} />
+      <DriverHeader key={driverId} driver={anyResult.Driver} constructor={latestTeam} race={race} />
 
       <ToggleButtonGroup
         value={view}
@@ -172,37 +173,57 @@ function DriverHeader({ driver, constructor, race }: { driver: Driver; construct
       }}
     >
       <Box sx={{ minWidth: 0, flex: 1 }}>
+        {(driver.permanentNumber || driver.code) && (
+          <Typography
+            component="div"
+            sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.5, color: 'text.secondary' }}
+          >
+            {driver.permanentNumber && (
+              <Box
+                component="span"
+                aria-label={`Number ${driver.permanentNumber}`}
+                sx={(t) => ({
+                  fontFamily: t.f1.fonts.display,
+                  fontWeight: 900,
+                  fontStyle: 'italic',
+                  fontSize: { xs: '1.6rem', sm: '2rem' },
+                  lineHeight: 1,
+                  color: 'text.primary',
+                })}
+              >
+                {driver.permanentNumber}
+              </Box>
+            )}
+            {driver.code && (
+              <Box component="span" sx={{ fontWeight: 700, letterSpacing: '0.1em' }}>
+                {driver.code}
+              </Box>
+            )}
+          </Typography>
+        )}
         <Typography sx={{ color: 'text.secondary', fontSize: { xs: '1rem', sm: '1.2rem' }, lineHeight: 1.1 }}>
           {driver.givenName}
         </Typography>
         <Typography
           variant="h2"
           component="h1"
-          sx={{ fontSize: { xs: '1.9rem', sm: '2.6rem' }, textTransform: 'uppercase', lineHeight: 1.05 }}
+          sx={{
+            fontSize: { xs: '1.7rem', sm: '2.6rem' },
+            textTransform: 'uppercase',
+            lineHeight: 1.05,
+            overflowWrap: 'anywhere',
+          }}
         >
           {driver.familyName}
         </Typography>
         <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '0.9rem' }}>{details.join(' · ')}</Typography>
       </Box>
-      {(driver.permanentNumber || driver.code) && (
-        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-          {driver.permanentNumber && (
-            <Typography
-              variant="h2"
-              component="div"
-              aria-label={`Number ${driver.permanentNumber}`}
-              sx={{ fontSize: { xs: '2.6rem', sm: '3.4rem' }, lineHeight: 1, fontStyle: 'italic' }}
-            >
-              {driver.permanentNumber}
-            </Typography>
-          )}
-          {driver.code && (
-            <Typography sx={{ fontWeight: 700, letterSpacing: '0.1em', color: 'text.secondary' }}>
-              {driver.code}
-            </Typography>
-          )}
-        </Box>
-      )}
+      <DriverPhoto
+        driver={driver}
+        constructorId={constructor.constructorId}
+        season={Number(race.season)}
+        date={race.date}
+      />
     </Paper>
   );
 }
