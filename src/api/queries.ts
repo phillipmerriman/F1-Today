@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   fetchConstructorStandings,
+  fetchDriverSeason,
+  fetchTeamSeason,
+  type SeasonResource,
   fetchDriverStandings,
   fetchQualifying,
   fetchRaceResults,
@@ -15,6 +18,10 @@ export const queryKeys = {
   sprint: (season: number, round: number) => ['sprint', season, round] as const,
   driverStandings: (season: number, round: number) => ['driverStandings', season, round] as const,
   constructorStandings: (season: number, round: number) => ['constructorStandings', season, round] as const,
+  driverSeason: (season: number, driverId: string, resource: SeasonResource) =>
+    ['driverSeason', season, driverId, resource] as const,
+  teamSeason: (season: number, constructorId: string, resource: SeasonResource) =>
+    ['teamSeason', season, constructorId, resource] as const,
 };
 
 export const scheduleQuery = (season: number) => ({
@@ -62,6 +69,24 @@ export function useConstructorStandings(season: number, round: number, enabled =
   return useQuery({
     queryKey: queryKeys.constructorStandings(season, round),
     queryFn: () => fetchConstructorStandings(season, round),
+    enabled,
+  });
+}
+
+/** A driver's results, qualifying or sprints for a whole season (one request, cached). */
+export function useDriverSeason(season: number, driverId: string, resource: SeasonResource, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.driverSeason(season, driverId, resource),
+    queryFn: () => fetchDriverSeason(season, driverId, resource),
+    enabled,
+  });
+}
+
+/** A team's results or qualifying for a whole season. */
+export function useTeamSeason(season: number, constructorId: string, resource: SeasonResource, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.teamSeason(season, constructorId, resource),
+    queryFn: () => fetchTeamSeason(season, constructorId, resource),
     enabled,
   });
 }

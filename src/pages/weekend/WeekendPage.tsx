@@ -12,6 +12,7 @@ import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-
 import { useSchedule } from '../../api/queries';
 import type { Race } from '../../api/types';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
+import { WeekendContext } from '../../components/WeekendContext';
 import { WeekendHeader } from '../../components/WeekendHeader';
 import { WeekendPicker } from '../../components/WeekendPicker';
 import { formatDate } from '../../lib/format';
@@ -133,19 +134,21 @@ export function WeekendPage() {
         <ToggleButton value="post">Weekend results</ToggleButton>
       </ToggleButtonGroup>
 
-      {view === 'pre' && <PreWeekend key={`${season}-${race.round}`} race={race} prevRace={prevRace} />}
+      <WeekendContext value={{ season, round: Number(race.round), view }}>
+        {view === 'pre' && <PreWeekend key={`${season}-${race.round}`} race={race} prevRace={prevRace} />}
 
-      {view === 'post' && !started && (
-        <Alert severity="info">This weekend hasn’t started yet. Results will appear here once it’s under way.</Alert>
-      )}
-      {view === 'post' && started && (
-        <>
-          {!finished && (
-            <Alert severity="warning">This weekend is in progress. Results fill in as each session finishes.</Alert>
-          )}
-          <PostWeekend key={`${season}-${race.round}`} race={race} />
-        </>
-      )}
+        {view === 'post' && !started && (
+          <Alert severity="info">This weekend hasn’t started yet. Results will appear here once it’s under way.</Alert>
+        )}
+        {view === 'post' && started && (
+          <>
+            {!finished && (
+              <Alert severity="warning">This weekend is in progress. Results fill in as each session finishes.</Alert>
+            )}
+            <PostWeekend key={`${season}-${race.round}`} race={race} />
+          </>
+        )}
+      </WeekendContext>
     </Stack>
   );
 }

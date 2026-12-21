@@ -37,9 +37,11 @@ export class ApiError extends Error {
   }
 }
 
-async function get(path: string): Promise<MRResponse> {
+const PAGE_SIZE = 100;
+
+async function get(path: string, offset = 0): Promise<MRResponse> {
   await waitForSlot();
-  const res = await fetch(`${API_BASE}/${path}.json?limit=100`);
+  const res = await fetch(`${API_BASE}/${path}.json?limit=${PAGE_SIZE}${offset ? `&offset=${offset}` : ''}`);
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -58,6 +60,40 @@ async function fetchRace(season: number, round: number, resource: string): Promi
   const data = await get(`${season}/${round}/${resource}`);
   return data.MRData.RaceTable?.Races[0] ?? null;
 }
+
+/**
+ * Every race for a results-type request, following pages. The API pages by
+ * result row, so a race can be split across two pages; those are merged.
+ */
+async function getAllRaces(path: string): Promise<RaceWithResults[]> {
+  const byRound = new Map<string, RaceWithResults>();
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const data = await get(path, offset);
+    for (const race of data.MRData.RaceTable?.Races ?? []) {
+      const seen = byRound.get(race.round);
+      if (!seen) {
+        byRound.set(race.round, race);
+        continue;
+      }
+      seen.Results = [...(seen.Results ?? []), ...(race.Results ?? [])];
+      seen.SprintResults = [...(seen.SprintResults ?? []), ...(race.SprintResults ?? [])];
+      seen.QualifyingResults = [...(seen.QualifyingResults ?? []), ...(race.QualifyingResults ?? [])];
+    }
+    // Stop at the last page, and at a safety cap.
+    if (offset + PAGE_SIZE >= Number(data.MRData.total) || offset >= 1000) break;
+  }
+  return [...byRound.values()].sort((a, b) => Number(a.round) - Number(b.round));
+}
+
+export type SeasonResource = 'results' | 'qualifying' | 'sprint';
+
+/** One driver's results for a whole season, e.g. /2024/drivers/hamilton/results. */
+export const fetchDriverSeason = (season: number, driverId: string, resource: SeasonResource) =>
+  getAllRaces(`${season}/drivers/${encodeURIComponent(driverId)}/${resource}`);
+
+/** Both (or all) of a team's drivers' results for a season, for teammate comparisons. */
+export const fetchTeamSeason = (season: number, constructorId: string, resource: SeasonResource) =>
+  getAllRaces(`${season}/constructors/${encodeURIComponent(constructorId)}/${resource}`);
 
 export const fetchRaceResults = (season: number, round: number) => fetchRace(season, round, 'results');
 export const fetchQualifying = (season: number, round: number) => fetchRace(season, round, 'qualifying');
