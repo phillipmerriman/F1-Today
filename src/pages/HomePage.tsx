@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { UpNextCard } from '../components/spoilers/UpNextCard';
 import { WeekendPicker } from '../components/WeekendPicker';
 
 export function HomePage() {
@@ -20,6 +21,7 @@ export function HomePage() {
           it was over.
         </Typography>
       </Box>
+      <UpNextCard />
       <WeekendPicker />
     </Stack>
   );

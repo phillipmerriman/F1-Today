@@ -3,18 +3,22 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
 import type { Race } from '../../api/types';
-import { isSprintWeekend } from '../../lib/weekend';
+import { resultSessionsInOrder } from '../../lib/spoilers';
 import { ConstructorStandingsTab, DriverStandingsTab, QualifyingTab, RaceTab, SprintTab } from './tabs';
 
 type PostTab = 'race' | 'sprint' | 'quali' | 'drivers' | 'teams';
+
+const TAB_LABELS = { quali: 'Qualifying', sprint: 'Sprint', race: 'Race' } as const;
 
 /** "End of the weekend": race, sprint and qualifying results, and the standings after this round. */
 export function PostWeekend({ race }: { race: Race }) {
   const season = Number(race.season);
   const round = Number(race.round);
-  const sprint = isSprintWeekend(race);
-  const [tab, setTab] = useState<PostTab>('race');
-  const activeTab = tab === 'sprint' && !sprint ? 'race' : tab;
+  // Sessions in the order they ran, so the results open on the first one
+  // (qualifying or the sprint) rather than jumping straight to the race.
+  const sessions = resultSessionsInOrder(race);
+  const [tab, setTab] = useState<PostTab>(sessions[0]);
+  const activeTab = tab;
   const subtitle = `After round ${round}, ${race.raceName}`;
 
   return (
@@ -26,9 +30,9 @@ export function PostWeekend({ race }: { race: Race }) {
         allowScrollButtonsMobile
         scrollButtons="auto"
       >
-        <Tab value="race" label="Race" />
-        {sprint && <Tab value="sprint" label="Sprint" />}
-        <Tab value="quali" label="Qualifying" />
+        {sessions.map((s) => (
+          <Tab key={s} value={s} label={TAB_LABELS[s]} />
+        ))}
         <Tab value="drivers" label="Drivers" />
         <Tab value="teams" label="Teams" />
       </Tabs>

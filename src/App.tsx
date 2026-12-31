@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { AppHeader } from './components/AppHeader';
 import { EmptyState } from './components/QueryState';
+import { SpoilerSettingsDialog } from './components/spoilers/SpoilerSettingsDialog';
 import { DriverPage } from './pages/driver/DriverPage';
 import { HomePage } from './pages/HomePage';
 import { WeekendPage } from './pages/weekend/WeekendPage';
@@ -23,6 +24,7 @@ export default function App() {
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <ScrollToTop />
       <AppHeader />
+      <SpoilerSettingsDialog />
       <Container
         component="main"
         sx={(t) => ({ flex: 1, maxWidth: `${t.f1.layout.maxWidth}px !important`, px: { xs: 2, sm: 3 } })}

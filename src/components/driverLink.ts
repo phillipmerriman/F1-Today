@@ -8,7 +8,8 @@ export function useDriverLink(driverId: string) {
   if (!weekend) return {};
   return {
     component: RouterLink,
-    to: driverPath(weekend.season, weekend.round, driverId, weekend.view),
+    // Always "Going in", so opening a driver never shows this weekend's result.
+    to: driverPath(weekend.season, weekend.round, driverId, 'pre'),
   } as const;
 }
 
