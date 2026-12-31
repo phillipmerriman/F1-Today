@@ -12,6 +12,7 @@ import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useDriverSeason, useDriverStandings, useRaceResults, useSchedule } from '../../api/queries';
 import type { Constructor, Driver, Race } from '../../api/types';
 import { DriverPhoto } from '../../components/DriverPhoto';
+import { SpoilerGate } from '../../components/spoilers/SpoilerGate';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
 import { constructorsOf, driverSeasonStats } from '../../lib/driverStats';
 import type { WeekendView } from '../../lib/weekend';
@@ -108,44 +109,46 @@ export function DriverPage() {
         {asOfText(season, round, cutoff, totalRounds, race)}
       </Typography>
 
-      {stats.rounds.length === 0 ? (
-        <EmptyState
-          message={
-            cutoff === 0
-              ? `This is the season opener, so there are no ${season} stats yet. Switch to “After the race” to include it.`
-              : `${anyResult.Driver.familyName} hadn’t raced in ${season} yet at this point.`
-          }
-        />
-      ) : (
-        <>
-          {standings.isError ? null : (
-            <ChampionshipCard
-              driverId={driverId}
-              standing={standing}
-              standings={standings.data}
-              loading={standings.isPending}
-            />
-          )}
-          <StatTiles stats={stats} />
-          {stats.sprint && <SprintTiles sprint={stats.sprint} />}
-          <TeammateCard
-            season={season}
-            driverId={driverId}
-            driverName={anyResult.Driver.familyName}
-            constructors={constructorsOf(stats.rounds)}
-            cutoff={cutoff}
+      <SpoilerGate season={season} round={round} view={view} races={schedule.data} what="stats">
+        {stats.rounds.length === 0 ? (
+          <EmptyState
+            message={
+              cutoff === 0
+                ? `This is the season opener, so there are no ${season} stats yet. Switch to “After the race” to include it.`
+                : `${anyResult.Driver.familyName} hadn’t raced in ${season} yet at this point.`
+            }
           />
-          {stats.dnfs + stats.dsqs + stats.nonStarts > 0 && <DnfList stats={stats} season={season} />}
-          <SeasonLog stats={stats} season={season} />
-          {view === 'post' && !ranThisRound && roundResults.isSuccess && (
-            <Alert severity="info">
-              {roundResults.data?.Results?.length
-                ? `${anyResult.Driver.familyName} didn’t race in round ${round}.`
-                : `Results for round ${round} aren’t in yet, so they’re not counted.`}
-            </Alert>
-          )}
-        </>
-      )}
+        ) : (
+          <>
+            {standings.isError ? null : (
+              <ChampionshipCard
+                driverId={driverId}
+                standing={standing}
+                standings={standings.data}
+                loading={standings.isPending}
+              />
+            )}
+            <StatTiles stats={stats} />
+            {stats.sprint && <SprintTiles sprint={stats.sprint} />}
+            <TeammateCard
+              season={season}
+              driverId={driverId}
+              driverName={anyResult.Driver.familyName}
+              constructors={constructorsOf(stats.rounds)}
+              cutoff={cutoff}
+            />
+            {stats.dnfs + stats.dsqs + stats.nonStarts > 0 && <DnfList stats={stats} season={season} />}
+            <SeasonLog stats={stats} season={season} />
+            {view === 'post' && !ranThisRound && roundResults.isSuccess && (
+              <Alert severity="info">
+                {roundResults.data?.Results?.length
+                  ? `${anyResult.Driver.familyName} didn’t race in round ${round}.`
+                  : `Results for round ${round} aren’t in yet, so they’re not counted.`}
+              </Alert>
+            )}
+          </>
+        )}
+      </SpoilerGate>
     </Stack>
   );
 }

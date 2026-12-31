@@ -7,6 +7,20 @@ Pick a race weekend (season + Grand Prix) or any date, then switch between:
 - **Going in** — drivers' and teams' standings after the previous round, last race's podium, and the weekend schedule.
 - **Weekend results** — race, sprint and qualifying results, and the standings after this round with places and points gained.
 
+### No spoilers
+
+The app is built for catching up without seeing results you haven't watched. Tap the shield in the header for the
+settings:
+
+- **Spoiler shield:** set the last race you've watched, and anything after it (results, standings, the "Last time out"
+  podium, driver stats) is blocked until you tap "I've watched it". The home page shows the next race for you.
+- **Hide results until I tap** (on by default): weekend results stay covered until you tap Reveal, once per weekend per
+  visit.
+- A new weekend, a picked date and a driver page always open on "Going in", and the results open on the first session
+  of the weekend (qualifying or the sprint), not the race.
+
+Settings are saved on the device (browser storage).
+
 Tap any driver to see their season up to that weekend: championship position, wins, podiums, poles, DNFs (with the
 reason for each), averages, places gained, sprints, a head-to-head with each teammate, and a race-by-race log.
 
@@ -69,8 +83,11 @@ src/
   lib/
     weekend.ts        date → weekend logic, session lists (unit-tested)
     driverStats.ts    a driver's season stats and teammate head-to-heads up to a round (unit-tested)
+    spoilers.ts       which race a view would give away, session order (unit-tested)
+    spoilerSettings.ts  spoiler settings saved on the device, and revealed weekends
     format.ts         dates, points, country flags
   components/        reusable UI: tables, podium, picker, header…
+    spoilers/         spoiler shield, tap-to-reveal, settings dialog, "Up next for you"
   pages/
     HomePage.tsx
     weekend/          weekend page, "Going in" and "Weekend results" views, tabs

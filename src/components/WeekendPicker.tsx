@@ -77,7 +77,8 @@ export function WeekendPicker({ initialSeason, initialRound, onDone }: WeekendPi
         setError(`No races found for ${year}.`);
         return;
       }
-      finish(weekendPath(year, res.round, res.view, showDate ? target : undefined));
+      // Always "Going in", even on race day, so a date never lands on results.
+      finish(weekendPath(year, res.round, 'pre', showDate ? target : undefined));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Couldn’t load the schedule.');
     } finally {

@@ -12,6 +12,7 @@ import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-
 import { useSchedule } from '../../api/queries';
 import type { Race } from '../../api/types';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
+import { SpoilerGate } from '../../components/spoilers/SpoilerGate';
 import { WeekendContext } from '../../components/WeekendContext';
 import { WeekendHeader } from '../../components/WeekendHeader';
 import { WeekendPicker } from '../../components/WeekendPicker';
@@ -136,7 +137,11 @@ export function WeekendPage() {
       </ToggleButtonGroup>
 
       <WeekendContext value={{ season, round: Number(race.round), view }}>
-        {view === 'pre' && <PreWeekend key={`${season}-${race.round}`} race={race} prevRace={prevRace} />}
+        {view === 'pre' && (
+          <SpoilerGate season={season} round={Number(race.round)} view="pre" races={races}>
+            <PreWeekend key={`${season}-${race.round}`} race={race} prevRace={prevRace} />
+          </SpoilerGate>
+        )}
 
         {view === 'post' && !started && (
           <Alert severity="info">This weekend hasn’t started yet. Results will appear here once it’s under way.</Alert>
@@ -146,7 +151,9 @@ export function WeekendPage() {
             {!finished && (
               <Alert severity="warning">This weekend is in progress. Results fill in as each session finishes.</Alert>
             )}
-            <PostWeekend key={`${season}-${race.round}`} race={race} />
+            <SpoilerGate season={season} round={Number(race.round)} view="post" races={races}>
+              <PostWeekend key={`${season}-${race.round}`} race={race} />
+            </SpoilerGate>
           </>
         )}
       </WeekendContext>

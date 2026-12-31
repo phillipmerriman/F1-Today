@@ -1,10 +1,17 @@
 import AppBar from '@mui/material/AppBar';
+import ShieldIcon from '@mui/icons-material/Shield';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
+import { useSpoilerSettings } from '../lib/spoilerSettings';
+import { openSpoilerSettings } from './spoilers/settingsDialog';
 
 export function AppHeader() {
+  const { watched } = useSpoilerSettings();
   return (
     <AppBar position="sticky">
       <Toolbar
@@ -41,6 +48,16 @@ export function AppHeader() {
             Today
           </Typography>
         </Box>
+        <Box sx={{ flex: 1 }} />
+        <Tooltip title={watched ? 'Spoiler shield is on' : 'Spoiler settings'}>
+          <IconButton
+            onClick={openSpoilerSettings}
+            aria-label={watched ? 'Spoiler settings (shield on)' : 'Spoiler settings'}
+            sx={{ color: watched ? 'primary.main' : 'text.secondary', mr: -1 }}
+          >
+            {watched ? <ShieldIcon /> : <ShieldOutlinedIcon />}
+          </IconButton>
+        </Tooltip>
       </Toolbar>
     </AppBar>
   );
