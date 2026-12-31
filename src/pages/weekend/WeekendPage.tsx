@@ -71,15 +71,16 @@ export function WeekendPage() {
 
   const prevRace: Race | undefined = races[index - 1];
   const nextRace: Race | undefined = races[index + 1];
+  // A new weekend always opens on "Going in", whichever view this one is on.
   const prevTo = prevRace
-    ? weekendPath(season, Number(prevRace.round), view)
+    ? weekendPath(season, Number(prevRace.round), 'pre')
     : season > FIRST_SEASON
-      ? weekendPath(season - 1, 'last', view)
+      ? weekendPath(season - 1, 'last', 'pre')
       : undefined;
   const nextTo = nextRace
-    ? weekendPath(season, Number(nextRace.round), view)
+    ? weekendPath(season, Number(nextRace.round), 'pre')
     : season < CURRENT_YEAR
-      ? weekendPath(season + 1, 1, view)
+      ? weekendPath(season + 1, 1, 'pre')
       : undefined;
 
   const started = todayISO() >= weekendStartDate(race);

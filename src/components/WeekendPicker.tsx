@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router';
 import { scheduleQuery, useSchedule } from '../api/queries';
 import type { Race } from '../api/types';
 import { formatShortDate } from '../lib/format';
-import { CURRENT_YEAR, hasRaceFinished, resolveDate, todayISO } from '../lib/weekend';
+import { CURRENT_YEAR, resolveDate, todayISO } from '../lib/weekend';
 import { weekendPath } from '../routes';
 
 const FIRST_SEASON = 1950;
@@ -58,7 +58,8 @@ export function WeekendPicker({ initialSeason, initialRound, onDone }: WeekendPi
   function goToWeekend() {
     const race = races?.find((r) => Number(r.round) === selectedRound);
     if (!race) return;
-    finish(weekendPath(season, Number(race.round), hasRaceFinished(race) ? 'post' : 'pre'));
+    // A new weekend always opens on "Going in".
+    finish(weekendPath(season, Number(race.round), 'pre'));
   }
 
   async function goToDate(target: string, { showDate = true } = {}) {
