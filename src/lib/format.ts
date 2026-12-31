@@ -29,6 +29,11 @@ export function driverFullName(driver: Driver): string {
   return `${driver.givenName} ${driver.familyName}`;
 }
 
+/** An average to one decimal place, or a dash when there's nothing to average. */
+export function formatAverage(n: number | null): string {
+  return n == null ? '–' : n.toFixed(1);
+}
+
 /** 25 → "25", 12.5 → "12.5" */
 export function formatPoints(points: string | number): string {
   const n = Number(points);

@@ -2,6 +2,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -11,14 +12,14 @@ import dayjs from 'dayjs';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useDriverSeason, useDriverStandings, useRaceResults, useSchedule } from '../../api/queries';
 import type { Constructor, Driver, Race } from '../../api/types';
+import { ChampionshipCard } from '../../components/ChampionshipCard';
 import { DriverPhoto } from '../../components/DriverPhoto';
 import { SpoilerGate } from '../../components/spoilers/SpoilerGate';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
 import { constructorsOf, driverSeasonStats } from '../../lib/driverStats';
 import type { WeekendView } from '../../lib/weekend';
-import { weekendPath } from '../../routes';
+import { teamPath, weekendPath } from '../../routes';
 import { getTeamColor } from '../../theme';
-import { ChampionshipCard } from './ChampionshipCard';
 import { DnfList } from './DnfList';
 import { SeasonLog } from './SeasonLog';
 import { SprintTiles, StatTiles } from './StatTiles';
@@ -65,7 +66,6 @@ export function DriverPage() {
   );
   const lastRound = stats.rounds[stats.rounds.length - 1];
   const latestTeam = lastRound?.constructor ?? anyResult.Constructor;
-  const standing = standings.data?.find((s) => s.Driver.driverId === driverId);
 
   function setView(next: WeekendView | null) {
     if (!next) return;
@@ -92,7 +92,7 @@ export function DriverPage() {
         </Button>
       </Box>
 
-      <DriverHeader key={driverId} driver={anyResult.Driver} constructor={latestTeam} race={race} />
+      <DriverHeader key={driverId} driver={anyResult.Driver} constructor={latestTeam} race={race} view={view} />
 
       <ToggleButtonGroup
         value={view}
@@ -122,10 +122,15 @@ export function DriverPage() {
           <>
             {standings.isError ? null : (
               <ChampionshipCard
-                driverId={driverId}
-                standing={standing}
-                standings={standings.data}
+                id={driverId}
+                entrants="drivers"
                 loading={standings.isPending}
+                standings={standings.data?.map((s) => ({
+                  id: s.Driver.driverId,
+                  name: s.Driver.familyName,
+                  position: s.position ?? s.positionText,
+                  points: s.points,
+                }))}
               />
             )}
             <StatTiles stats={stats} />
@@ -159,11 +164,16 @@ function asOfText(season: number, round: number, cutoff: number, totalRounds: nu
   return `${season} season · going into round ${round} of ${totalRounds} (after round ${cutoff})`;
 }
 
-function DriverHeader({ driver, constructor, race }: { driver: Driver; constructor: Constructor; race: Race }) {
+interface DriverHeaderProps {
+  driver: Driver;
+  constructor: Constructor;
+  race: Race;
+  view: WeekendView;
+}
+
+function DriverHeader({ driver, constructor, race, view }: DriverHeaderProps) {
   const age = driver.dateOfBirth ? dayjs(race.date).diff(dayjs(driver.dateOfBirth), 'year') : null;
-  const details = [constructor.name, driver.nationality, age != null ? `Age ${age} at this race` : null].filter(
-    Boolean,
-  );
+  const details = [driver.nationality, age != null ? `Age ${age} at this race` : null].filter(Boolean);
   return (
     <Paper
       variant="corner"
@@ -219,7 +229,18 @@ function DriverHeader({ driver, constructor, race }: { driver: Driver; construct
         >
           {driver.familyName}
         </Typography>
-        <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '0.9rem' }}>{details.join(' · ')}</Typography>
+        <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: '0.9rem' }}>
+          <Link
+            component={RouterLink}
+            to={teamPath(Number(race.season), Number(race.round), constructor.constructorId, view)}
+            color="inherit"
+            underline="always"
+            sx={{ fontWeight: 600 }}
+          >
+            {constructor.name}
+          </Link>
+          {details.map((d) => ` · ${d}`)}
+        </Typography>
       </Box>
       <DriverPhoto
         driver={driver}
