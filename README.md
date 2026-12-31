@@ -24,6 +24,10 @@ Settings are saved on the device (browser storage).
 Tap any driver to see their season up to that weekend: championship position, wins, podiums, poles, DNFs (with the
 reason for each), averages, places gained, sprints, a head-to-head with each teammate, and a race-by-race log.
 
+Tap any team (in the Teams standings, or the team name on a driver's page) for the team's season the same way:
+championship position, wins, podiums, 1–2 finishes, poles and front-row lockouts, points races, DNFs car by car, each
+driver's share of the points, the head-to-head between its drivers, and a race-by-race log with both cars' finishes.
+
 Driver photos are F1's official headshots from [OpenF1](https://openf1.org) (2023 on), with the photo from the
 driver's Wikipedia page as the fallback for earlier eras or when there's no headshot. Set `VITE_OPENF1_API_BASE` to use
 another OpenF1 server.
@@ -83,6 +87,7 @@ src/
   lib/
     weekend.ts        date → weekend logic, session lists (unit-tested)
     driverStats.ts    a driver's season stats and teammate head-to-heads up to a round (unit-tested)
+    teamStats.ts      a team's season stats up to a round, car by car and driver by driver (unit-tested)
     spoilers.ts       which race a view would give away, session order (unit-tested)
     spoilerSettings.ts  spoiler settings saved on the device, and revealed weekends
     format.ts         dates, points, country flags
@@ -92,6 +97,7 @@ src/
     HomePage.tsx
     weekend/          weekend page, "Going in" and "Weekend results" views, tabs
     driver/           driver stats page (#/2024/6/driver/hamilton?view=post) and its cards
+    team/             team stats page (#/2024/6/team/mclaren?view=pre) and its cards
   routes.ts          URL helpers
 ```
 

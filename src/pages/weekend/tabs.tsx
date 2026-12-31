@@ -118,7 +118,7 @@ export function ConstructorStandingsTab({ season, round, compare, title, subtitl
       emptyMessage={season < 1958 ? 'There was no constructors’ championship before 1958.' : 'No standings yet.'}
     >
       {(standings) => (
-        <SectionCard title={title} subtitle={subtitle}>
+        <SectionCard title={title} subtitle={[subtitle, 'Tap a team for its season stats'].filter(Boolean).join(' · ')}>
           <ConstructorStandingsTable standings={standings} previous={showCompare ? previous.data : undefined} />
         </SectionCard>
       )}

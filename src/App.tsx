@@ -9,6 +9,7 @@ import { EmptyState } from './components/QueryState';
 import { SpoilerSettingsDialog } from './components/spoilers/SpoilerSettingsDialog';
 import { DriverPage } from './pages/driver/DriverPage';
 import { HomePage } from './pages/HomePage';
+import { TeamPage } from './pages/team/TeamPage';
 import { WeekendPage } from './pages/weekend/WeekendPage';
 
 function ScrollToTop() {
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/:season/:round" element={<WeekendPage />} />
           <Route path="/:season/:round/driver/:driverId" element={<DriverPage />} />
+          <Route path="/:season/:round/team/:constructorId" element={<TeamPage />} />
           <Route path="*" element={<EmptyState message="Page not found." />} />
         </Routes>
       </Container>

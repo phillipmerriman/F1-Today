@@ -15,3 +15,8 @@ export function weekendPath(season: number, round: number | 'last', view: Weeken
 export function driverPath(season: number, round: number, driverId: string, view: WeekendView): string {
   return `/${season}/${round}/driver/${encodeURIComponent(driverId)}?view=${view}`;
 }
+
+/** URL for a team's season stats as of a weekend, e.g. `/2024/6/team/mclaren?view=pre`. */
+export function teamPath(season: number, round: number, constructorId: string, view: WeekendView): string {
+  return `/${season}/${round}/team/${encodeURIComponent(constructorId)}?view=${view}`;
+}

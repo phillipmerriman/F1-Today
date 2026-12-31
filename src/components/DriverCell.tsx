@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { Constructor, Driver } from '../api/types';
 import { TeamStripe } from './TeamStripe';
-import { driverLinkSx, useDriverLink } from './driverLink';
+import { driverLinkSx, useDriverLink, useTeamLink } from './driverLink';
 
 interface DriverCellProps {
   driver: Driver;
@@ -46,11 +46,13 @@ interface TeamCellProps {
   constructor: Constructor;
 }
 
+/** Team stripe and name. Inside a weekend page it links to the team's stats. */
 export function TeamCell({ constructor }: TeamCellProps) {
+  const link = useTeamLink(constructor.constructorId);
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+    <Box {...link} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, ...driverLinkSx }}>
       <TeamStripe constructorId={constructor.constructorId} height={24} />
-      <Typography noWrap sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.95rem' }}>
+      <Typography noWrap className="family" sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.95rem' }}>
         {constructor.name}
       </Typography>
     </Box>
