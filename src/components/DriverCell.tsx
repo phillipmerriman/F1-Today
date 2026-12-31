@@ -9,13 +9,15 @@ interface DriverCellProps {
   constructor?: Constructor;
   /** Hide the first name on small screens. Use in tables with many columns. */
   compact?: boolean;
+  /** Show the team name under the driver's name (default). Turn off where the team is already shown. */
+  showTeam?: boolean;
 }
 
 /**
  * Team stripe, then "Max VERSTAPPEN" over the team name, as on F1 timing
  * screens. Inside a weekend page it links to the driver's stats.
  */
-export function DriverCell({ driver, constructor, compact }: DriverCellProps) {
+export function DriverCell({ driver, constructor, compact, showTeam = true }: DriverCellProps) {
   const link = useDriverLink(driver.driverId);
   return (
     <Box {...link} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, ...driverLinkSx }}>
@@ -32,7 +34,7 @@ export function DriverCell({ driver, constructor, compact }: DriverCellProps) {
             {driver.familyName}
           </Box>
         </Typography>
-        {constructor && (
+        {constructor && showTeam && (
           <Typography noWrap variant="caption" component="div" sx={{ lineHeight: 1.3 }}>
             {constructor.name}
           </Typography>

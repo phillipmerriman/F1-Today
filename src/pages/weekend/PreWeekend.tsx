@@ -7,20 +7,22 @@ import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { useRaceResults } from '../../api/queries';
 import type { Race } from '../../api/types';
+import { Lineup } from '../../components/Lineup';
 import { Podium } from '../../components/Podium';
 import { SectionCard } from '../../components/SectionCard';
 import { weekendPath } from '../../routes';
-import { ConstructorStandingsTab, DriverStandingsTab, ScheduleTab } from './tabs';
+import { ConstructorStandingsTab, DriverStandingsTab } from './tabs';
 
-type PreTab = 'drivers' | 'teams' | 'schedule';
+type PreTab = 'drivers' | 'teams' | 'lineup';
 
 /** "Going into the weekend": standings after the previous round, last race's podium and the schedule. */
 export function PreWeekend({ race, prevRace }: { race: Race; prevRace?: Race }) {
   const season = Number(race.season);
   const round = Number(race.round);
   const isOpener = round === 1;
-  const [tab, setTab] = useState<PreTab>(isOpener ? 'schedule' : 'drivers');
-  const activeTab = isOpener ? 'schedule' : tab;
+  const [tab, setTab] = useState<PreTab>(isOpener ? 'lineup' : 'drivers');
+  // The opener has no standings yet, so it only shows the line-up.
+  const activeTab = isOpener ? 'lineup' : tab;
 
   const afterRound = prevRace ? `After round ${prevRace.round}, ${prevRace.raceName}` : undefined;
 
@@ -53,7 +55,7 @@ export function PreWeekend({ race, prevRace }: { race: Race; prevRace?: Race }) 
         <Tabs value={activeTab} onChange={(_, v: PreTab) => setTab(v)} variant="fullWidth">
           <Tab value="drivers" label="Drivers" />
           <Tab value="teams" label="Teams" />
-          <Tab value="schedule" label="Schedule" />
+          <Tab value="lineup" label="Line-up" />
         </Tabs>
       )}
 
@@ -63,7 +65,7 @@ export function PreWeekend({ race, prevRace }: { race: Race; prevRace?: Race }) 
       {activeTab === 'teams' && (
         <ConstructorStandingsTab season={season} round={round - 1} title="Teams’ standings" subtitle={afterRound} />
       )}
-      {activeTab === 'schedule' && <ScheduleTab race={race} />}
+      {activeTab === 'lineup' && <Lineup race={race} prevRace={prevRace} />}
     </Stack>
   );
 }

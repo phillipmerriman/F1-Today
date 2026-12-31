@@ -1,5 +1,6 @@
 import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import EventIcon from '@mui/icons-material/Event';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -12,6 +13,8 @@ import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-
 import { useSchedule } from '../../api/queries';
 import type { Race } from '../../api/types';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/QueryState';
+import { SectionCard } from '../../components/SectionCard';
+import { SessionSchedule } from '../../components/SessionSchedule';
 import { SpoilerGate } from '../../components/spoilers/SpoilerGate';
 import { WeekendContext } from '../../components/WeekendContext';
 import { WeekendHeader } from '../../components/WeekendHeader';
@@ -37,7 +40,7 @@ export function WeekendPage() {
   const [search, setSearch] = useSearchParams();
   const view: WeekendView = search.get('view') === 'post' ? 'post' : 'pre';
   const pickedDate = search.get('date');
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [panel, setPanel] = useState<'picker' | 'schedule' | null>(null);
 
   const schedule = useSchedule(season);
 
@@ -105,22 +108,36 @@ export function WeekendPage() {
       {pickedDate && <DateNote date={pickedDate} race={race} races={races} />}
 
       <Box>
-        <Button
-          size="small"
-          startIcon={<EditCalendarIcon />}
-          color="secondary"
-          onClick={() => setPickerOpen((o) => !o)}
-          aria-expanded={pickerOpen}
-        >
-          {pickerOpen ? 'Close' : 'Change weekend or date'}
-        </Button>
-        <Collapse in={pickerOpen} unmountOnExit>
+        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+          <Button
+            size="small"
+            startIcon={<EditCalendarIcon />}
+            color="secondary"
+            onClick={() => setPanel((p) => (p === 'picker' ? null : 'picker'))}
+            aria-expanded={panel === 'picker'}
+          >
+            {panel === 'picker' ? 'Close' : 'Change weekend'}
+          </Button>
+          <Button
+            size="small"
+            startIcon={<ScheduleIcon />}
+            color="secondary"
+            onClick={() => setPanel((p) => (p === 'schedule' ? null : 'schedule'))}
+            aria-expanded={panel === 'schedule'}
+          >
+            {panel === 'schedule' ? 'Close' : 'Schedule'}
+          </Button>
+        </Stack>
+        <Collapse in={panel === 'picker'} unmountOnExit>
           <Box sx={{ pt: 1 }}>
-            <WeekendPicker
-              initialSeason={season}
-              initialRound={Number(race.round)}
-              onDone={() => setPickerOpen(false)}
-            />
+            <WeekendPicker initialSeason={season} initialRound={Number(race.round)} onDone={() => setPanel(null)} />
+          </Box>
+        </Collapse>
+        <Collapse in={panel === 'schedule'} unmountOnExit>
+          <Box sx={{ pt: 1 }}>
+            <SectionCard title="Weekend schedule" subtitle="In your local time">
+              <SessionSchedule race={race} />
+            </SectionCard>
           </Box>
         </Collapse>
       </Box>

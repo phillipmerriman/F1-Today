@@ -4,7 +4,8 @@ Formula 1 standings and results as they stood on any date, from 1950 to today.
 
 Pick a race weekend (season + Grand Prix) or any date, then switch between:
 
-- **Going in** — drivers' and teams' standings after the previous round, last race's podium, and the weekend schedule.
+- **Going in** — drivers' and teams' standings after the previous round, last race's podium, and the line-up of cars
+  for the weekend (team by team, never in results order). The weekend schedule is one tap away under the header.
 - **Weekend results** — race, sprint and qualifying results, and the standings after this round with places and points gained.
 
 ### No spoilers

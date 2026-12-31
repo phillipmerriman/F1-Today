@@ -9,14 +9,11 @@ import {
   useRaceResults,
   useSprint,
 } from '../../api/queries';
-import type { Race } from '../../api/types';
 import { Podium } from '../../components/Podium';
 import { LoadingRows, QueryState } from '../../components/QueryState';
 import { QualifyingTable, RaceResultsTable } from '../../components/ResultsTable';
 import { SectionCard } from '../../components/SectionCard';
-import { SessionSchedule } from '../../components/SessionSchedule';
 import { ConstructorStandingsTable, DriverStandingsTable } from '../../components/StandingsTable';
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 
 const NOT_YET = 'Not available yet. Results usually appear a few hours after the session ends.';
@@ -123,15 +120,5 @@ export function ConstructorStandingsTab({ season, round, compare, title, subtitl
         </SectionCard>
       )}
     </QueryState>
-  );
-}
-
-export function ScheduleTab({ race }: { race: Race }) {
-  return (
-    <SectionCard title="Weekend schedule">
-      <Box>
-        <SessionSchedule race={race} />
-      </Box>
-    </SectionCard>
   );
 }
